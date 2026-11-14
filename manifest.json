@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "auxxed.inbox",
+  "name": "Inbox",
+  "version": "1.0.0",
+  "author": "Auxxed",
+  "license": "MIT",
+  "description": "A bell in the bar that remembers what popped up. It counts the notifications that went by without you touching them, and its panel lists the last week of them, newest first, so one that vanished before you read it can be read, copied or acted on later. Do Not Disturb is one click away.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Inbox",
+    "description": "Notification history. Left click opens the list, middle click turns Do Not Disturb on or off, right click marks everything read. It reads the history the notification daemon already keeps in ~/.local/state/omarchy/notifications and keeps a longer copy in ~/.local/state/auxxed.inbox (readable only by you). Sign-in codes are never stored. Nothing leaves the machine. Settings: keepDays and count in shell.json.",
+    "category": "System",
+    "aliases": [
+      "inbox",
+      "notifications",
+      "notification center",
+      "history",
+      "bell",
+      "dnd",
+      "do not disturb"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "keepDays": 7,
+      "count": true
+    },
+    "schema": [
+      {
+        "key": "keepDays",
+        "type": "number",
+        "label": "Keep for (days)",
+        "description": "How long a notification stays in the list (1-30)"
+      },
+      {
+        "key": "count",
+        "type": "boolean",
+        "label": "Show the count",
+        "description": "The number of new notifications next to the bell"
+      }
+    ]
+  }
+}
