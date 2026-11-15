@@ -195,8 +195,9 @@ Item {
     path: root.storeReady ? root.stateDir + "/archive.json" : ""
     atomicWrites: true
     printErrors: false
-    onLoaded: root.loadArchive(text())
-    onLoadFailed: root.loadArchive("")
+    // A plugin reload can deliver these after the service is half torn down.
+    onLoaded: if (root && typeof archiveFile.text === "function") root.loadArchive(archiveFile.text())
+    onLoadFailed: if (root) root.loadArchive("")
   }
 
   FileView {
@@ -204,8 +205,8 @@ Item {
     path: root.storeReady ? root.stateDir + "/state.json" : ""
     atomicWrites: true
     printErrors: false
-    onLoaded: root.loadState(text())
-    onLoadFailed: root.loadState("")
+    onLoaded: if (root && typeof stateFile.text === "function") root.loadState(stateFile.text())
+    onLoadFailed: if (root) root.loadState("")
   }
 
   // Once at startup: a private directory, and the two files at 0600 before
