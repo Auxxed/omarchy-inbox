@@ -425,8 +425,10 @@ function look(rows, seenAt, dnd, showCount) {
   var fresh = newRows(rows, seenAt)
   var urgent = fresh.some(function(row) { return row.urgency === 2 })
   var tip
-  if (fresh.length > 0) tip = plural(fresh.length, "new notification", "new notifications") + DOT + plain(fresh[0].summary, 60)
-  else tip = rows.length > 0 ? "No new notifications" : "No notifications"
+  if (fresh.length > 0) {
+    var snippet = plain(fresh[0].summary, 60).replace(/[<>]/g, "")
+    tip = plural(fresh.length, "new notification", "new notifications") + (snippet !== "" ? DOT + snippet : "")
+  } else tip = rows.length > 0 ? "No new notifications" : "No notifications"
   if (dnd) tip += DOT + "Do Not Disturb is on"
   return {
     glyph: dnd ? GLYPH.bellOff : (fresh.length > 0 ? GLYPH.bell : GLYPH.bellOutline),

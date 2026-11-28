@@ -97,6 +97,7 @@ Panel {
 
   // Keep the cursor's row inside the scrolled view.
   function showCursor() {
+    if (!root || !listRepeater || !panelFlick || !column) return
     for (var i = 0; i < listRepeater.count; i++) {
       var item = listRepeater.itemAt(i)
       if (!item || item.modelData.header || item.modelData.index !== cursor) continue
@@ -153,9 +154,9 @@ Panel {
     service.clearAll()
   }
 
-  Timer { id: confirmTimer; interval: 4000; onTriggered: root.confirmClear = false }
-  Timer { id: copiedTimer; interval: 1600; onTriggered: root.copiedKey = "" }
-  Timer { id: listRelease; interval: 500; onTriggered: if (!root.opened) root.listActive = false }
+  Timer { id: confirmTimer; interval: 4000; onTriggered: if (root) root.confirmClear = false }
+  Timer { id: copiedTimer; interval: 1600; onTriggered: if (root) root.copiedKey = "" }
+  Timer { id: listRelease; interval: 500; onTriggered: if (root && !root.opened) root.listActive = false }
 
   // ------------------------------------------------------ shell plumbing
 
@@ -183,7 +184,7 @@ Panel {
       confirmClear = false
       listActive = true
       if (panelFlick) panelFlick.contentY = 0
-      Qt.callLater(function() { keyCatcher.forceActiveFocus() })
+      Qt.callLater(function() { if (root && root.opened && keyCatcher) keyCatcher.forceActiveFocus() })
     } else {
       listRelease.restart()
     }
@@ -203,7 +204,7 @@ Panel {
     ignoreUnknownSignals: true
     // Deferred so a leader leaving during shell teardown never builds a new
     // IpcHandler mid-destruction.
-    function onOwnerChanged() { Qt.callLater(root.claim) }
+    function onOwnerChanged() { Qt.callLater(function() { if (root) root.claim() }) }
   }
 
   Loader {
@@ -438,7 +439,7 @@ Panel {
     readonly property bool hasCursor: isRow && root.cursor === entry.index
     readonly property bool expanded: isRow && root.expandedKey === row.key
     readonly property bool fresh: isRow && B.isNew(row, root.seenAtOpen)
-    readonly property string iconPath: isRow && row.glyph === "" && row.icon !== "" && root.opened
+    readonly property string iconPath: isRow && row.glyph === "" && row.icon !== "" && root.listActive
       ? String(Quickshell.iconPath(row.icon, true) || "") : ""
 
     implicitHeight: isRow ? surface.implicitHeight : heading.implicitHeight + Style.space(10)

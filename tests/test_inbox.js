@@ -456,8 +456,10 @@ test("the bar shows Do Not Disturb, dim only while nothing is new", () => {
 
 test("the tooltip cannot be bent by what a notification says", () => {
   const l = B.look([row({ summary: "<img src=x>" + RLO + "evil\nsecond line" + "z".repeat(400) })], 0, false, true)
-  assert.ok(l.tooltip.indexOf("<") < 0 && l.tooltip.indexOf(RLO) < 0 && l.tooltip.indexOf("\n") < 0)
+  assert.ok(l.tooltip.indexOf("<") < 0 && l.tooltip.indexOf(">") < 0 && l.tooltip.indexOf(RLO) < 0 && l.tooltip.indexOf("\n") < 0)
   assert.ok(l.tooltip.length < 120)
+  const enc = B.look([row({ summary: "&lt;img src=\"https://example.invalid/t\"&gt; hi" })], 0, false, true)
+  assert.ok(enc.tooltip.indexOf("<") < 0 && enc.tooltip.indexOf(">") < 0)
 })
 
 test("headline counts what was new and says how long things are kept", () => {
@@ -504,7 +506,13 @@ test("no invisible characters hide in the source", () => {
   }
 })
 
-test("every Text in the panel is plain text", () => {
+test("every Text in the panel is plain text and no bare Color.x or rich text appears", () => {
+  for (const name of ["Panel.qml", "Service.qml"]) {
+    const qml = fs.readFileSync(path.join(ROOT, name), "utf8")
+    for (const bad of ["Text.RichText", "Text.StyledText", "Text.MarkdownText", "Text.AutoText"])
+      assert.strictEqual(qml.indexOf(bad), -1, name + ": " + bad)
+    assert.ok(!/(?<![\w.])Color\.[a-z]/.test(qml), name + ": bare Color.x is undefined on Qt 6.12")
+  }
   const qml = fs.readFileSync(path.join(ROOT, "Panel.qml"), "utf8")
   const blocks = qml.split(/\n\s*Text \{/).slice(1)
   assert.ok(blocks.length >= 8)
@@ -512,6 +520,18 @@ test("every Text in the panel is plain text", () => {
     // Up to the Text's own closing brace: properties only, no nested items.
     const own = block.slice(0, block.search(/\n\s*\}/))
     assert.ok(/textFormat: Text\.PlainText/.test(own), "a Text without PlainText:\n" + own.slice(0, 160))
+  }
+})
+
+test("every FileView in the service survives a reload", () => {
+  const qml = fs.readFileSync(path.join(ROOT, "Service.qml"), "utf8")
+  const views = qml.split(/\n\s*FileView \{/).slice(1)
+  assert.strictEqual(views.length, 5)
+  for (const block of views) {
+    const own = block.slice(0, block.search(/\n\s*\}/))
+    const id = own.match(/id:\s*(\w+)/)[1]
+    assert.ok(own.includes("onLoaded: if (root && typeof " + id + ".text === \"function\")"), id + " unguarded onLoaded")
+    assert.ok(own.includes("onLoadFailed: if (root)"), id + " unguarded onLoadFailed")
   }
 })
 

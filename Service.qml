@@ -97,9 +97,9 @@ Item {
     path: root.home !== "" ? root.daemonDir + "/history.json" : ""
     watchChanges: true
     printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.loadHistory(text())
-    onLoadFailed: root.loadHistory("")
+    onFileChanged: if (root) historyFile.reload()
+    onLoaded: if (root && typeof historyFile.text === "function") root.loadHistory(historyFile.text())
+    onLoadFailed: if (root) root.loadHistory("")
   }
 
   FileView {
@@ -107,9 +107,9 @@ Item {
     path: root.home !== "" ? root.daemonDir + "/live.json" : ""
     watchChanges: true
     printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.loadLive(text())
-    onLoadFailed: root.loadLive("")
+    onFileChanged: if (root) liveFile.reload()
+    onLoaded: if (root && typeof liveFile.text === "function") root.loadLive(liveFile.text())
+    onLoadFailed: if (root) root.loadLive("")
   }
 
   FileView {
@@ -117,9 +117,9 @@ Item {
     path: root.home !== "" ? root.daemonDir + "/quiet.json" : ""
     watchChanges: true
     printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.dnd = B.parseQuiet(text())
-    onLoadFailed: root.dnd = false
+    onFileChanged: if (root) quietFile.reload()
+    onLoaded: if (root && typeof quietFile.text === "function") root.dnd = B.parseQuiet(quietFile.text())
+    onLoadFailed: if (root) root.dnd = false
   }
 
   // The daemon replaces its files rather than writing into them, and a watch
@@ -131,6 +131,7 @@ Item {
     running: root.home !== ""
     repeat: true
     onTriggered: {
+      if (!root) return
       root.ticks += 1
       historyFile.reload()
       liveFile.reload()
@@ -154,18 +155,18 @@ Item {
   Timer {
     id: saveTimer
     interval: 300
-    onTriggered: root.flush()
+    onTriggered: if (root) root.flush()
   }
 
   function flush() {
     if (!ready || !storeReady) return
     if (unsaved.archive) {
       delete unsaved.archive
-      archiveFile.setText(archiveText)
+      if (archiveFile && typeof archiveFile.setText === "function") archiveFile.setText(archiveText)
     }
     if (unsaved.state) {
       delete unsaved.state
-      stateFile.setText(B.serialiseState(st))
+      if (stateFile && typeof stateFile.setText === "function") stateFile.setText(B.serialiseState(st))
     }
   }
 
@@ -223,7 +224,7 @@ Item {
       "  if [[ -f $file ]]; then chmod 600 -- \"$file\"; elif [[ ! -e $file ]]; then : >\"$file\"; fi\n" +
       "done\n",
       "auxxed-inbox-state", root.stateDir]
-    onExited: function(code) { root.storeReady = code === 0 }
+    onExited: function(code) { if (root) root.storeReady = code === 0 }
   }
 
   // --------------------------------------------------------------- actions
@@ -267,7 +268,7 @@ Item {
   Timer {
     id: quietCheck
     interval: 900
-    onTriggered: quietFile.reload()
+    onTriggered: if (root) quietFile.reload()
   }
 
   // Do what a click on the notification did: run the command it came with,
