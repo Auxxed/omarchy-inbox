@@ -1,5 +1,14 @@
 # Inbox for Omarchy
 
+**A notification history & Do Not Disturb bell for the Omarchy bar so missed alerts never disappear into thin air.**
+
+### Key Use Cases
+- **Never Miss a Timed-Out Alert** — Captures desktop notifications that vanished while you were away or held back under Do Not Disturb, grouped by day for the past week.
+- **Keyboard-First Triage** — Navigate with `j`/`k` or arrows, inspect full notification text (`Enter`), re-trigger the original click action (`O`), copy text (`Y`), or toggle Do Not Disturb (`D` / middle-click).
+- **Zero-Noise Counting** — Only counts missed or DND-held notifications; alerts you already dismissed or clicked stay listed in history without inflating the badge.
+
+---
+
 A bell in the Omarchy bar that remembers what popped up.
 
 Omarchy's notifications vanish after a few seconds. Inbox keeps them: the bell counts the ones that went by without you touching them, and its panel lists the last week, newest first, so you can read one again, copy it, or do what clicking it would have done.
