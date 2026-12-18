@@ -10,7 +10,7 @@ const load = (src) => vm.runInNewContext(
   "\n({parseRows, parseState, merge, listing, look, plain, unmark})"
 );
 
-const oldB = load(execFileSync("git", ["show", "main:Inbox.js"], { cwd: ROOT, encoding: "utf8" }));
+const oldB = load(execFileSync("git", ["show", "d2d9210f67ca:Inbox.js"], { cwd: ROOT, encoding: "utf8" }));
 const newB = load(fs.readFileSync(path.join(ROOT, "Inbox.js"), "utf8"));
 
 const now = 1750000000;
